@@ -1,0 +1,301 @@
+/* ============================================================
+   微信小程序逆向入门 · 设计系统
+   风格：暖调「咖啡与纸」，深色模式同构
+   ============================================================ */
+
+:root {
+  --font-sans: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --font-serif: 'Noto Serif SC', 'Songti SC', Georgia, serif;
+
+  --bg: #faf7f2;
+  --bg-elevated: #fffdf9;
+  --bg-sunken: #f2ece2;
+  --bg-code: #211a15;
+  --bg-code-inline: rgba(193, 102, 47, 0.09);
+
+  --fg: #2b2019;
+  --fg-muted: #6f6055;
+  --fg-faint: #9c8b7c;
+  --fg-code: #ece4da;
+
+  --accent: #c1662f;
+  --accent-strong: #9d4c1c;
+  --accent-soft: rgba(193, 102, 47, 0.12);
+  --accent-ink: #fff8f0;
+
+  --success: #3f7d4e;
+  --success-soft: rgba(63, 125, 78, 0.12);
+  --danger: #b3452f;
+  --danger-soft: rgba(179, 69, 47, 0.12);
+  --warning: #a97414;
+  --warning-soft: rgba(169, 116, 20, 0.12);
+  --info: #3d6478;
+  --info-soft: rgba(61, 100, 120, 0.12);
+
+  --border: rgba(43, 32, 25, 0.11);
+  --border-strong: rgba(43, 32, 25, 0.2);
+  --shadow-sm: 0 1px 2px rgba(43, 32, 25, 0.05), 0 2px 8px rgba(43, 32, 25, 0.04);
+  --shadow-md: 0 2px 4px rgba(43, 32, 25, 0.05), 0 8px 28px rgba(43, 32, 25, 0.08);
+  --shadow-lg: 0 4px 8px rgba(43, 32, 25, 0.06), 0 20px 56px rgba(43, 32, 25, 0.12);
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --sidebar-w: 264px;
+  --header-h: 64px;
+  --content-max: 780px;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+[data-theme='dark'] {
+  --bg: #17120e;
+  --bg-elevated: #201914;
+  --bg-sunken: #120e0a;
+  --bg-code: #0d0a07;
+  --bg-code-inline: rgba(232, 155, 102, 0.12);
+
+  --fg: #ece2d8;
+  --fg-muted: #b0a094;
+  --fg-faint: #7d7066;
+  --fg-code: #ece4da;
+
+  --accent: #e89b66;
+  --accent-strong: #f4b183;
+  --accent-soft: rgba(232, 155, 102, 0.14);
+  --accent-ink: #1b1310;
+
+  --success: #7cbd8c;
+  --success-soft: rgba(124, 189, 140, 0.14);
+  --danger: #e0806a;
+  --danger-soft: rgba(224, 128, 106, 0.14);
+  --warning: #d9a94e;
+  --warning-soft: rgba(217, 169, 78, 0.14);
+  --info: #8db4c6;
+  --info-soft: rgba(141, 180, 198, 0.14);
+
+  --border: rgba(236, 226, 216, 0.11);
+  --border-strong: rgba(236, 226, 216, 0.22);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.3), 0 20px 56px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- 基础 ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+  font-feature-settings: 'liga' 0;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- 通用布局 ---------- */
+
+.page {
+  min-height: 100vh;
+}
+
+.container {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.muted {
+  color: var(--fg-muted);
+}
+
+.faint {
+  color: var(--fg-faint);
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 550;
+  font-size: 14px;
+  border: 1px solid transparent;
+  transition: all 0.18s var(--ease);
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover {
+  background: var(--accent-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: var(--bg-elevated);
+  color: var(--fg);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.btn-ghost {
+  color: var(--fg-muted);
+}
+
+.btn-ghost:hover {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+.btn-sm {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---------- 卡片 ---------- */
+
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- 标签 ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.6;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  white-space: nowrap;
+}
+
+.chip-sm {
+  font-size: 11px;
+  padding: 1px 7px;
+}
+
+/* ---------- 滚动条 ---------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fg-faint) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-faint);
+  background-clip: content-box;
+}
