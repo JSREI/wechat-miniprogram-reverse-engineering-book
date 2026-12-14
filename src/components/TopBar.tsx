@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { findChapter } from '../content/chapters';
 import { useProgress } from '../lib/use-progress';
 import { useTheme } from '../lib/theme';
-import { CHAPTERS } from '../content/chapters';
+import { CHAPTERS, chapterSlugFromPath, findChapter } from '../content/chapters';
 import { IconMenu, IconMoon, IconSun } from './icons';
 import { MobileSidebar } from './Sidebar';
+import { SearchBox } from './SearchBox';
 
 export function TopBar() {
   const { theme, toggle } = useTheme();
@@ -13,8 +13,9 @@ export function TopBar() {
   const { count, isDone } = useProgress();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const match = /\/ch\/(\w+)/.exec(pathname);
-  const chapter = match ? findChapter(match[1]) : undefined;
+  // 章节 slug 里带连字符（wxapkg-format 等），不能用 \w+，否则多数章节认不出来
+  const slug = chapterSlugFromPath(pathname);
+  const chapter = slug ? findChapter(slug) : undefined;
   const doneCount = count(CHAPTERS.length);
   // 进度环：当前路径所在章节整体完成度
   let percent = Math.round((doneCount / CHAPTERS.length) * 100);
@@ -52,11 +53,13 @@ export function TopBar() {
           )}
         </div>
 
-        {match && (
+        {chapter && (
           <Link className="btn btn-ghost btn-sm" to="/" style={{ flexShrink: 0 }}>
             目录
           </Link>
         )}
+
+        <SearchBox />
 
         <div className="progress-pill" title="本机记录的已读章节">
           <span className="progress-ring" style={{ ['--p' as string]: percent }} />

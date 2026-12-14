@@ -7,6 +7,7 @@ import './styles/shell.css';
 import './styles/prose.css';
 import './styles/home.css';
 import './styles/demo.css';
+import './styles/features.css';
 
 import { ThemeProvider } from './lib/theme';
 import { Sidebar } from './components/Sidebar';
@@ -15,10 +16,13 @@ import { HomePage } from './pages/HomePage';
 import { ChapterPage } from './pages/ChapterPage';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
+    // 带小节锚点的跳转由 ChapterPage 自己滚动到目标位置，
+    // 这里只处理普通页面切换，避免两个滚动同时发生互相打架。
+    if (hash) return;
     window.scrollTo({ top: 0 });
-  }, [pathname]);
+  }, [pathname, hash]);
   return null;
 }
 

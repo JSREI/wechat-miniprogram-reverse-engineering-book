@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CHAPTERS, parts } from '../content/chapters';
 import { useProgress } from '../lib/use-progress';
+import { GLOSSARY } from '../data/glossary';
 import { buildWxapkg } from '../lib/wxapkg-builder';
 import { parseWxapkg } from '../lib/wxapkg';
 import { DEMO_FILES } from '../data/demo-package';
@@ -167,6 +168,8 @@ export function HomePage() {
         ))}
       </div>
 
+      <GlossaryPanel />
+
       <div className="home-foot">
         <span>
           本课程所有示例（AppID、域名、密钥、抓包记录）均为虚构数据，仅用于授权范围内的学习与研究。
@@ -186,6 +189,44 @@ function HeroStat({ value, suffix, label }: { value: string; suffix?: string; la
       </div>
       <div className="hero-stat-label">{label}</div>
     </div>
+  );
+}
+
+/**
+ * 术语速查：入门读者最容易卡住的词。每个词都深链到讲它的那一章，
+ * 与顶部搜索互补——速查解决「不知道叫什么」，搜索解决「忘了在哪」。
+ */
+function GlossaryPanel() {
+  const items = useMemo(
+    () =>
+      GLOSSARY.map((g) => ({
+        ...g,
+        chapterIndex: CHAPTERS.findIndex((c) => c.slug === g.chapter) + 1,
+        chapterTitle: CHAPTERS.find((c) => c.slug === g.chapter)?.title ?? g.chapter,
+      })),
+    [],
+  );
+
+  return (
+    <section className="glossary">
+      <div className="glossary-head">
+        <h2>术语速查</h2>
+        <p>
+          {items.length} 个词，第一次读不懂时先来这里；想找某句话在哪一章，用顶部搜索。
+        </p>
+      </div>
+      <div className="glossary-grid">
+        {items.map((item) => (
+          <Link key={item.term} className="glossary-card" to={`/ch/${item.chapter}`}>
+            <span className="glossary-name">{item.term}</span>
+            <p className="glossary-brief">{item.brief}</p>
+            <span className="glossary-ref">
+              第 {String(item.chapterIndex).padStart(2, '0')} 章 · {item.chapterTitle}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 

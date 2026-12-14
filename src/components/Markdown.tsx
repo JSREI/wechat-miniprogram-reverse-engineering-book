@@ -2,6 +2,7 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CodeBlock } from './CodeBlock';
 import type { ReactNode } from 'react';
+import { createIdAllocator } from '../lib/slug';
 
 interface CodeElementProps {
   className?: string;
@@ -19,15 +20,7 @@ function toText(node: ReactNode): string {
   return '';
 }
 
-/** 与章节正文目录生成保持一致的 slug */
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[`*_~]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w一-龥-]/g, '');
-}
+export { slugify } from '../lib/slug';
 
 type CalloutKind = 'info' | 'warning' | 'danger' | 'tip';
 
@@ -134,7 +127,7 @@ function parseSegments(source: string, stripLeadingH1: boolean): Segment[] {
   return segments;
 }
 
-function MarkdownBody({ content }: { content: string }) {
+function MarkdownBody({ content, allocateId }: { content: string; allocateId: (text: string) => string }) {
   const components: Components = {
     pre({ children }) {
       const child = Array.isArray(children) ? children[0] : children;
@@ -160,10 +153,10 @@ function MarkdownBody({ content }: { content: string }) {
       return <Callout kind={inferCalloutKind(toText(children))}>{children}</Callout>;
     },
     h2({ children }) {
-      return <h2 id={slugify(toText(children))}>{children}</h2>;
+      return <h2 id={allocateId(toText(children))}>{children}</h2>;
     },
     h3({ children }) {
-      return <h3 id={slugify(toText(children))}>{children}</h3>;
+      return <h3 id={allocateId(toText(children))}>{children}</h3>;
     },
   };
 
@@ -182,15 +175,17 @@ export function Markdown({
   stripLeadingH1?: boolean;
 }) {
   const segments = parseSegments(source, stripLeadingH1);
+  // 每个渲染片段共享同一个 id 分配器，保证同一篇章里的同名标题不会撞 id
+  const allocateId = createIdAllocator();
 
   return (
     <div className="prose">
       {segments.map((segment, i) =>
         segment.type === 'markdown' ? (
-          <MarkdownBody key={i} content={segment.content} />
+          <MarkdownBody key={i} content={segment.content} allocateId={allocateId} />
         ) : (
           <Callout key={i} kind={segment.kind}>
-            <MarkdownBody content={segment.content} />
+            <MarkdownBody content={segment.content} allocateId={allocateId} />
           </Callout>
         ),
       )}

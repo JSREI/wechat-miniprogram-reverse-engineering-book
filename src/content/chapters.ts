@@ -128,6 +128,16 @@ export function findChapter(slug: string): ChapterMeta | undefined {
   return CHAPTERS.find((c) => c.slug === slug);
 }
 
+/**
+ * 从路由路径里取出章节 slug。
+ * 章节 slug 可能带连字符（wxapkg-format、locate-and-decrypt），
+ * 所以不能只匹配 \w+；末尾的斜杠与更深的子路径也会被正确处理。
+ */
+export function chapterSlugFromPath(pathname: string): string | null {
+  const match = /^\/ch\/([^/]+)/.exec(pathname);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 export function chapterNeighbors(slug: string): {
   prev?: ChapterMeta;
   next?: ChapterMeta;

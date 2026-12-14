@@ -1,0 +1,433 @@
+/* ============================================================
+   搜索、章节大纲、章节页双栏布局、移动端抽屉
+   ============================================================ */
+
+/* ---------- 全站搜索 ---------- */
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 8px 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--fg-faint);
+  flex: 0 1 220px;
+  min-width: 0;
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  color: var(--fg-muted);
+}
+
+.search-box.drawer {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 36px;
+}
+
+.search-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--fg-faint);
+}
+
+.search-input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.search-kbd {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-sunken);
+  color: var(--fg-faint);
+}
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(420px, 60vh);
+  overflow-y: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+  z-index: 40;
+  padding: 5px;
+}
+
+.search-box.drawer .search-results {
+  left: 0;
+  right: auto;
+  width: 100%;
+}
+
+.search-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--fg);
+}
+
+.search-hit:hover,
+.search-hit.active {
+  background: var(--accent-soft);
+}
+
+.search-hit-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--fg-faint);
+  min-width: 0;
+}
+
+.search-hit-chapter {
+  font-weight: 650;
+  color: var(--accent-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-hit-section {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-hit-snippet {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.search-hit-snippet mark {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.search-empty {
+  padding: 18px 12px;
+  font-size: 12.5px;
+  color: var(--fg-faint);
+  text-align: center;
+}
+
+.search-foot {
+  padding: 7px 10px 4px;
+  font-size: 10.5px;
+  color: var(--fg-faint);
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+/* ---------- 章节页双栏：正文 + 大纲 ---------- */
+
+.outline-mobile {
+  display: none;
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, var(--content-max)) 220px;
+  gap: 48px;
+  align-items: start;
+  max-width: calc(var(--content-max) + 220px + 48px);
+}
+
+.chapter-main {
+  min-width: 0;
+}
+
+.chapter-side {
+  position: sticky;
+  top: calc(var(--header-h) + 28px);
+  padding-top: 52px;
+}
+
+/* ---------- 本章大纲 ---------- */
+
+.outline {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.outline-toggle {
+  display: none;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border: none;
+  background: var(--bg-sunken);
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.outline-toggle-meta {
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--fg-faint);
+}
+
+.outline-inner {
+  padding: 10px 8px 12px;
+}
+
+.outline-progress {
+  height: 2px;
+  margin: 0 6px 10px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.outline-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.15s linear;
+}
+
+.outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: calc(100vh - var(--header-h) - 180px);
+  overflow-y: auto;
+}
+
+.outline-list li[data-level='3'] {
+  padding-left: 14px;
+}
+
+.outline-list a {
+  display: block;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s, color 0.15s;
+}
+
+.outline-list a:hover {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+.outline-list a.active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+@media (max-width: 1080px) {
+  .chapter-grid {
+    display: block;
+    max-width: var(--content-max);
+  }
+
+  .chapter-side {
+    display: none;
+  }
+
+  .outline-mobile {
+    display: block;
+    margin: 0 0 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    overflow: hidden;
+  }
+
+  .outline-mobile summary {
+    padding: 10px 14px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--fg-muted);
+    cursor: pointer;
+    list-style: none;
+    background: var(--bg-sunken);
+  }
+
+  .outline-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .outline-mobile summary::after {
+    content: '展开';
+    float: right;
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--fg-faint);
+  }
+
+  .outline-mobile[open] summary::after {
+    content: '收起';
+  }
+
+  .outline-mobile ol {
+    list-style: none;
+    margin: 0;
+    padding: 8px 10px 12px;
+    counter-reset: outline;
+  }
+
+  .outline-mobile li {
+    counter-increment: outline;
+  }
+
+  .outline-mobile a {
+    display: block;
+    padding: 5px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+
+  .outline-mobile a:hover {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+}
+
+/* ---------- 顶部栏窄屏：搜索框换行，占满一行 ---------- */
+
+.sidebar-search {
+  padding: 10px 14px 0;
+}
+
+/* ---------- 章节页：窄屏下顶部栏不吸顶 ---------- */
+
+@media (max-width: 1080px) {
+  /* 大纲移到正文上方后，吸顶栏会遮住刚展开的大纲；这里让它随页面滚动 */
+  .topbar {
+    position: relative;
+    top: auto;
+  }
+}
+
+@media (max-width: 960px) {
+  .topbar .search-box {
+    flex: 1 1 160px;
+  }
+
+  .search-kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    row-gap: 8px;
+  }
+
+  .topbar .search-box {
+    order: 10;
+    flex-basis: 100%;
+  }
+
+  .topbar-title {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- 移动端抽屉 ---------- */
+
+.mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(20, 14, 10, 0.45);
+  backdrop-filter: blur(2px);
+  animation: drawer-fade 0.2s var(--ease);
+}
+
+.mobile-drawer .sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: min(300px, 84vw);
+  height: 100vh;
+  box-shadow: var(--shadow-lg);
+  animation: drawer-slide 0.22s var(--ease);
+  /* 抽屉是 fixed 定位的独立面板，需要盖过桌面侧栏的 z-index: 20 */
+  z-index: 61;
+}
+
+@keyframes drawer-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-slide {
+  from {
+    transform: translateX(-18px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-drawer,
+  .mobile-drawer .sidebar {
+    animation: none;
+  }
+}

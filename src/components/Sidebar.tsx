@@ -1,7 +1,8 @@
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { CHAPTERS, parts } from '../content/chapters';
 import { useProgress } from '../lib/use-progress';
 import { IconBook, IconClose } from './icons';
+import { SearchBox } from './SearchBox';
 
 function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const { isDone } = useProgress();
@@ -10,15 +11,18 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <div className="sidebar-head">
-        <a className="brand" href="/" onClick={onNavigate} style={{ textDecoration: 'none' }}>
+        <Link className="brand" to="/" onClick={onNavigate} style={{ textDecoration: 'none' }}>
           <span className="brand-mark">wx</span>
           <span className="brand-text">
             <span className="brand-title">小程序逆向入门</span>
             <span className="brand-sub">从 wxapkg 到签名复现</span>
           </span>
-        </a>
+        </Link>
       </div>
 
+      <div className="sidebar-search">
+        <SearchBox variant="drawer" onNavigate={onNavigate} />
+      </div>
       <nav className="sidebar-nav">
         {groups.map((group) => (
           <div key={group.part}>
@@ -75,7 +79,7 @@ export function MobileSidebar({ open, onClose }: { open: boolean; onClose: () =>
   if (!open) return null;
   return (
     <div className="mobile-drawer" role="dialog" aria-modal="true" onClick={onClose}>
-      <aside className="sidebar" style={{ display: 'flex', position: 'fixed', left: 0, top: 0 }} onClick={(e) => e.stopPropagation()}>
+      <aside className="sidebar" onClick={(e) => e.stopPropagation()}>
         <button className="icon-btn" style={{ position: 'absolute', right: 10, top: 10 }} onClick={onClose} aria-label="关闭菜单">
           <IconClose />
         </button>

@@ -16,6 +16,14 @@
 - **复现**：参数化签名计算 + 从源码里找密钥的互动练习；
 - **进阶**：WASM 模块的调用与 JSVMP 保护的观察。
 
+除了演示，阅读体验本身也做成了网站该有的样子：
+
+- **全站搜索**（`⌘K` / `Ctrl+K`）：本地索引、输入即搜，多关键词按「必须同时出现」匹配；
+  结果按相关度排序，点击直接跳到命中章节的对应小节；
+- **侧栏逐节大纲**：滚动时高亮当前小节，顶部细线显示本章阅读进度；
+- **术语速查**：入门最容易卡住的 15 个词，每个都深链到讲解它的那一章；
+- **深链**：`/ch/:slug#:sectionId` 可以直接分享到某一小节，外链带上也能自动定位。
+
 ## 快速开始
 
 ```bash
@@ -37,11 +45,14 @@ src/
 │   └── *.md               # 九章教材正文
 ├── components/
 │   ├── demos/             # 8 个交互演示组件
-│   ├── Markdown.tsx       # 支持 ::: 提示块 的渲染器
+│   ├── Markdown.tsx       # 支持 ::: 提示块 的渲染器（标题 id 与大纲共用分配器）
+│   ├── ChapterOutline.tsx # 章节页右侧逐节大纲，滚动高亮
+│   ├── SearchBox.tsx      # 全站搜索（顶部栏 / 移动端抽屉）
 │   ├── CodeBlock.tsx      # Prism 语法高亮 + 复制
 │   └── Sidebar / TopBar
 ├── data/
 │   ├── demo-package.ts    # 内置「晨光咖啡」示例小程序
+│   ├── glossary.ts        # 术语速查表（带章节深链）
 │   ├── samples.ts         # 教材所有抓包样本的唯一数据源
 │   └── replay-exercises.ts
 ├── lib/
@@ -49,6 +60,9 @@ src/
 │   ├── wxapkg-crypto.ts   # AES-CBC + XOR 解密（与 Go 工具逐字节一致）
 │   ├── wxapkg-builder.ts  # 测试/演示用包构建器
 │   ├── beautify.ts        # 懒加载 Prettier standalone
+│   ├── search.ts          # 搜索索引与排序、关键词高亮区间
+│   ├── outline.ts         # 从 markdown 提取 h2/h3 大纲
+│   ├── slug.ts            # 标题 slug 与唯一 id 分配
 │   └── mock-runtime.ts    # 示例小程序的签名逻辑
 └── pages/                 # 首页与章节页
 ```
@@ -85,6 +99,9 @@ src/
 | `wxapkg.test.ts` | 构建/解析往返一致、偏移与边界校验、路径穿越防护 |
 | `golden.test.ts` | 用 Go 参考实现生成的加密样本，验证解密逐字节一致 |
 | `samples.test.ts` | 正文/演示里出现的签名值与算法输出一致 |
+| `outline.test.ts` | 大纲标题 id 与渲染器一一对应（提示块、代码围栏、同名标题） |
+| `search.test.ts` | 多关键词 AND、排序、片段截断、高亮区间合并、路由 slug 提取 |
+| `glossary.test.ts` | 术语深链都指向真实章节，且术语能在正文里搜到 |
 
 ```bash
 pnpm test
@@ -96,9 +113,16 @@ pnpm test
 
 站点是纯静态单页应用，构建产物在 `dist/`。由于使用 `HashRouter`，不需要服务端重写规则，任意静态托管（GitHub Pages、Vercel、Nginx）都能直接使用。
 
+**在线版本**：<https://jsrei.github.io/wechat-miniprogram-reverse-engineering-book/>
+
+推送到 `main` 会触发 `.github/workflows/deploy.yml`：先做类型检查与单元测试，再以子路径 `/<repo>/` 为 base 构建并发布到 GitHub Pages（仓库设置 → Pages → Source 选择「GitHub Actions」）。本地验证子路径构建：
+
 ```bash
-pnpm build && pnpm preview
+VITE_BASE_PATH=/wechat-miniprogram-reverse-engineering-book/ pnpm build
+pnpm preview --base /wechat-miniprogram-reverse-engineering-book/
 ```
+
+本地构建（不设 `VITE_BASE_PATH`）得到可直接用 `pnpm preview` 查看的版本。
 
 ## 内容边界
 
