@@ -103,6 +103,15 @@ src/
 | `search.test.ts` | 多关键词 AND、排序、片段截断、高亮区间合并、路由 slug 提取 |
 | `glossary.test.ts` | 术语深链都指向真实章节，且术语能在正文里搜到 |
 
+界面层面另有一套端到端校验，用 CDP 驱动无头 Chromium 检查真实渲染（搜索、大纲、深链、抽屉、窄屏布局与控制台报错）。它需要先起预览服务和一个带 `--remote-debugging-port=9222` 的浏览器：
+
+```bash
+pnpm build && pnpm preview --port 4188 &
+node scripts/check-ui.mjs http://localhost:4188
+```
+
+脚本会自动禁用浏览器缓存，因此重新构建后无需手动清缓存；也可以直接指向线上站点地址做冒烟检查。
+
 ```bash
 pnpm test
 ```
