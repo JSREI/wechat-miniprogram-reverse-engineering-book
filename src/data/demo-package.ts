@@ -14,6 +14,9 @@ export interface DemoFile {
 
 export const DEMO_APPID = 'wx7a3f9c2d84e15b06';
 
+/** 分包根目录：该目录下的页面被单独打成一个 wxapkg */
+export const SUBPACKAGE_ROOT = 'pages/coupon';
+
 const appJson = JSON.stringify(
   {
     pages: [
@@ -39,6 +42,8 @@ const appJson = JSON.stringify(
     },
     networkTimeout: { request: 10000 },
     sitemapLocation: 'sitemap.json',
+    // 分包：优惠券页面只在进入时才下载，解包后是独立的一个 wxapkg
+    subPackages: [{ root: SUBPACKAGE_ROOT, pages: ['index'] }],
   },
   null,
   0,
@@ -236,6 +241,44 @@ const menuWxml = `<view class="page">
   <view class="total">合计：￥{{total}}</view>
 </view>`;
 
+const couponJs = String.raw`const app = getApp();
+const { sign } = require("../../utils/crypto.js");
+
+Page({
+  data: { coupons: [] },
+
+  onLoad(query) {
+    this.load(query && query.shareFrom);
+  },
+
+  load(shareFrom) {
+    const ts = Date.now();
+    const body = { scene: "coupon", shareFrom: shareFrom || "", ts };
+    wx.request({
+      url: app.globalData.apiBase + "/v1/coupon/list",
+      method: "POST",
+      data: body,
+      header: {
+        "content-type": "application/json",
+        "x-sign": sign(body),
+        "x-ts": String(ts),
+      },
+      success: (res) => this.setData({ coupons: res.data.data || [] }),
+    });
+  },
+});
+`;
+
+const couponWxml = `<view class="page">
+  <view class="card" wx:for="{{coupons}}" wx:key="id">
+    <text class="title">{{item.title}}</text>
+    <text class="muted">满 {{item.threshold}} 减 {{item.amount}}</text>
+  </view>
+  <view wx:if="{{coupons.length === 0}}" class="empty">暂无可用优惠券</view>
+</view>`;
+
+const couponJson = '{"usingComponents":{}}\n';
+
 const projectConfig = JSON.stringify(
   {
     description: '晨光咖啡示例小程序',
@@ -284,8 +327,28 @@ export const DEMO_FILES: DemoFile[] = [
   { name: 'utils/crypto.js', content: cryptoJs },
   { name: 'utils/util.js', content: 'function formatTime(d){return d.toISOString().slice(0,10);}\nmodule.exports={formatTime:formatTime};\n' },
   { name: 'app-service.js', content: buildAppServiceJs() },
-  { name: 'app-config.json', content: '{"entryPagePath":"pages/index/index","pages":["pages/index/index","pages/menu/menu","pages/order/order","pages/user/user"]}\n' },
+  {
+    name: 'app-config.json',
+    content: JSON.stringify({
+      entryPagePath: 'pages/index/index',
+      pages: ['pages/index/index', 'pages/menu/menu', 'pages/order/order', 'pages/user/user'],
+      subPackages: [{ root: SUBPACKAGE_ROOT, pages: ['index'] }],
+    }) + '\n',
+  },
 ];
+
+/**
+ * 分包里的文件。它们是「另一个 wxapkg」的内容：主包里看不到，
+ * 解包时会被解到同一棵目录树的 `pages/coupon/` 下。
+ */
+export const DEMO_SUBPACKAGE_FILES: DemoFile[] = [
+  { name: `${SUBPACKAGE_ROOT}/index.js`, content: couponJs },
+  { name: `${SUBPACKAGE_ROOT}/index.wxml`, content: couponWxml },
+  { name: `${SUBPACKAGE_ROOT}/index.json`, content: couponJson },
+];
+
+/** 解包工具最终呈现的合并目录树：主包 + 分包 */
+export const DEMO_MERGED_FILES: DemoFile[] = [...DEMO_FILES, ...DEMO_SUBPACKAGE_FILES];
 
 export const DEMO_TREE_ORDER = [
   'app.js',
@@ -305,4 +368,8 @@ export const DEMO_TREE_ORDER = [
   'pages/user/user.js',
   'utils/crypto.js',
   'utils/util.js',
+  // 分包里的页面：解包工具会把分包的 wxapkg 也解到同一棵目录树里
+  `${SUBPACKAGE_ROOT}/index.js`,
+  `${SUBPACKAGE_ROOT}/index.wxml`,
+  `${SUBPACKAGE_ROOT}/index.json`,
 ];

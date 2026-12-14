@@ -2,7 +2,7 @@
  * 章节内容注册表。
  *
  * 教材正文用 markdown 编写，放在 src/content/chapters/*.md，
- * 由 Vite 的 `?raw` 导入打包进站点。每个章节可以关联一个交互组件（demoId）。
+ * 由 Vite 的 `?raw` 导入打包进站点。每个章节可以关联若干交互组件（demoIds）。
  */
 
 import type { ComponentType } from 'react';
@@ -19,8 +19,8 @@ export interface ChapterMeta {
   level: 0 | 1 | 2 | 3;
   /** 章节简介，用于目录卡片 */
   summary: string;
-  /** 关联的互动演示组件 id */
-  demoId?: string;
+  /** 关联的互动演示组件 id；一章需要多个演示时按顺序排列 */
+  demoIds?: string[];
 }
 
 export const CHAPTERS: ChapterMeta[] = [
@@ -33,7 +33,7 @@ export const CHAPTERS: ChapterMeta[] = [
     level: 0,
     summary:
       '小程序是什么、它和普通网页的差异、逆向小程序能解决什么问题，以及本书的学习路线与免责声明。',
-    demoId: 'anatomy',
+    demoIds: ['anatomy'],
   },
   {
     slug: 'wxapkg-format',
@@ -44,7 +44,7 @@ export const CHAPTERS: ChapterMeta[] = [
     level: 1,
     summary:
       '从字节层面拆解 wxapkg：头部魔数、索引表、数据段，并用浏览器自带的解析器现场解析一个真实结构的包。',
-    demoId: 'parse',
+    demoIds: ['parse'],
   },
   {
     slug: 'locate-and-decrypt',
@@ -54,8 +54,8 @@ export const CHAPTERS: ChapterMeta[] = [
     minutes: 12,
     level: 1,
     summary:
-      'Windows / macOS 下小程序缓存目录的位置，加密 wxapkg 的 AES + XOR 混合结构，以及如何用 AppID 解密。',
-    demoId: 'decrypt',
+      'Windows / macOS 下小程序缓存目录的位置，加密 wxapkg 的 AES + XOR 混合结构，以及如何根据报错判断文件到底坏在哪里。',
+    demoIds: ['decrypt', 'diagnose'],
   },
   {
     slug: 'unpack-and-beautify',
@@ -66,7 +66,7 @@ export const CHAPTERS: ChapterMeta[] = [
     level: 1,
     summary:
       '解包后的目录结构应该长什么样、app-service.js 为什么是单行、如何用 Prettier 恢复可读性，并在在线工具里亲手操作。',
-    demoId: 'unpack',
+    demoIds: ['unpack'],
   },
   {
     slug: 'network-analysis',
@@ -77,7 +77,7 @@ export const CHAPTERS: ChapterMeta[] = [
     level: 2,
     summary:
       '配置代理抓取小程序流量、处理证书校验、给请求分类，并从一次登录请求里找出关键字段。',
-    demoId: 'capture',
+    demoIds: ['capture'],
   },
   {
     slug: 'find-signature',
@@ -88,7 +88,7 @@ export const CHAPTERS: ChapterMeta[] = [
     level: 2,
     summary:
       '全局搜索、断点调试、hook 请求函数三板斧；跟着一个示例请求，从 x-sign 追到 crypto.js 里的 seed 与 XOR 表。',
-    demoId: 'hunt',
+    demoIds: ['hunt'],
   },
   {
     slug: 'replay',
@@ -99,7 +99,7 @@ export const CHAPTERS: ChapterMeta[] = [
     level: 2,
     summary:
       '用 pure 函数重写签名算法，处理时间戳与 nonce，验证签名与抓包结果一致，再完成两道互动练习。',
-    demoId: 'replay',
+    demoIds: ['replay'],
   },
   {
     slug: 'harder-cases',
@@ -110,7 +110,7 @@ export const CHAPTERS: ChapterMeta[] = [
     level: 2,
     summary:
       'WASM 模块的识别与调用、JSVMP 虚拟机保护的思路、设备指纹与风控参数，以及哪些方向值得继续深入。',
-    demoId: 'wasm',
+    demoIds: ['wasm'],
   },
   {
     slug: 'ethics-and-law',

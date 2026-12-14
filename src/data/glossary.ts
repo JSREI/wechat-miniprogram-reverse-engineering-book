@@ -47,6 +47,12 @@ export const GLOSSARY: GlossaryTerm[] = [
     chapter: 'unpack-and-beautify',
   },
   {
+    term: 'subpackage',
+    brief: '主包之外按需下载的一组页面，解包后并入同一棵目录树。',
+    chapter: 'unpack-and-beautify',
+    aliases: ['分包', 'subpackages'],
+  },
+  {
     term: 'PBKDF2-HMAC-SHA1',
     brief: '把 AppID 派生成 AES 密钥：salt 为 saltiest，迭代 1000 次。',
     chapter: 'locate-and-decrypt',

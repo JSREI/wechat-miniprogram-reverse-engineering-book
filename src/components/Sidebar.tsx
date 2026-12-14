@@ -55,7 +55,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         <div className="row" style={{ gap: 6, marginBottom: 4 }}>
           <IconBook width={13} height={13} />
           <span>
-            共 {CHAPTERS.length} 章 · {CHAPTERS.filter((c) => c.demoId).length} 个内置演示
+            共 {CHAPTERS.length} 章 · {CHAPTERS.reduce((n, c) => n + (c.demoIds?.length ?? 0), 0)} 个内置演示
           </span>
         </div>
         <div style={{ fontSize: 11, lineHeight: 1.5 }}>

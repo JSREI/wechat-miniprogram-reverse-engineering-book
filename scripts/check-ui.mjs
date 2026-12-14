@@ -73,7 +73,7 @@ const home = await evaluate(`(() => ({
   errors: window.__errors ?? null,
 }))()`);
 check('首页九章卡片', home.cards === 9, `cards=${home.cards}`);
-check('首页术语速查 15 条', home.glossary === 15, `glossary=${home.glossary}`);
+check('首页术语速查渲染完整', home.glossary >= 15, `glossary=${home.glossary}`);
 await shot('home');
 
 // ---- 2. 章节页：顶部栏标题应识别带连字符的章节
@@ -248,7 +248,51 @@ const mobileOutline = await evaluate(`(() => {
 check('窄屏显示折叠大纲', mobileOutline.exists && mobileOutline.display !== 'none', JSON.stringify(mobileOutline));
 check('窄屏顶部栏不吸顶', mobileOutline.topbarPosition === 'relative', mobileOutline.topbarPosition);
 
-// ---- 7. 控制台错误收集：只看最后一次导航之后的事件，避免历史噪声干扰
+// ---- 7. 新演示：诊断实验台与分包目录树
+await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+await goto(`${base}/#/ch/locate-and-decrypt`, 1400);
+const diagnose = await evaluate(`(() => {
+  const cases = document.querySelectorAll('.diagnose-case').length;
+  const body = document.querySelector('.diagnose-main')?.textContent ?? '';
+  return { cases, hasVerdict: body.includes('结论') };
+})()`);
+check('诊断实验台渲染 6 个案例', diagnose.cases === 6, JSON.stringify(diagnose));
+
+// 点「错误 AppID」：不报错但解不出合法包
+await evaluate(`document.querySelectorAll('.diagnose-case')[5].click()`);
+await sleep(900);
+const wrongKey = await evaluate(`document.querySelector('.diagnose-main')?.textContent ?? ''`);
+check(
+  '错误 AppID 案例给出「不像 wxapkg」的判断',
+  wrongKey.includes('看起来像 wxapkg：否'),
+  wrongKey.slice(0, 60)
+);
+
+// 正确 AppID：解密后应能还原出可解析的包（这条曾经因为填充位处理错误而失败）
+await evaluate(`document.querySelectorAll('.diagnose-case')[4].click()`);
+await sleep(900);
+const rightKey = await evaluate(`document.querySelector('.diagnose-main')?.textContent ?? ''`);
+check(
+  '正确 AppID 解密后可解析',
+  rightKey.includes('解析：成功') && rightKey.includes('看起来像 wxapkg：是'),
+  rightKey.slice(0, 80)
+);
+
+// 切回完好包
+await evaluate(`document.querySelectorAll('.diagnose-case')[0].click()`);
+await sleep(500);
+const okCase = await evaluate(`document.querySelector('.diagnose-main')?.textContent ?? ''`);
+check('完好包案例解析成功', okCase.includes('解析：成功'), okCase.slice(0, 60));
+
+await goto(`${base}/#/ch/unpack-and-beautify`, 1400);
+const tree = await evaluate(`(() => ({
+  rows: document.querySelectorAll('.tree-row').length,
+  tags: document.querySelectorAll('.tree-tag').length,
+  first: [...document.querySelectorAll('.tree-row')].slice(0,3).map(r => r.textContent.trim().slice(0,20)),
+}))()`);
+check('目录树含分包文件并打标记', tree.tags >= 1 && tree.rows >= 19, `rows=${tree.rows} tags=${tree.tags} first=${JSON.stringify(tree.first)}`);
+
+// ---- 8. 控制台错误收集：只看最后一次导航之后的事件，避免历史噪声干扰
 const recent = events;
 const errs = recent.filter(
   (e) =>

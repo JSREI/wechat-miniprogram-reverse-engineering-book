@@ -7,6 +7,7 @@ import { CaptureDemo } from './CaptureDemo';
 import { HuntDemo } from './HuntDemo';
 import { ReplayDemo } from './ReplayDemo';
 import { WasmDemo } from './WasmDemo';
+import { DiagnoseDemo } from './DiagnoseDemo';
 
 export const DEMOS: Record<string, ComponentType> = {
   anatomy: AnatomyDemo,
@@ -17,4 +18,5 @@ export const DEMOS: Record<string, ComponentType> = {
   hunt: HuntDemo,
   replay: ReplayDemo,
   wasm: WasmDemo,
+  diagnose: DiagnoseDemo,
 };

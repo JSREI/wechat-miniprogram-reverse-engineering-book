@@ -69,7 +69,7 @@ export function HomePage() {
           <div className="hero-stats">
             <HeroStat value={String(CHAPTERS.length)} label="章完整教程" />
             <HeroStat value={`${totalMinutes}`} suffix="min" label="预计总阅读" />
-            <HeroStat value={String(CHAPTERS.filter((c) => c.demoId).length)} label="个交互演示" />
+            <HeroStat value={String(CHAPTERS.reduce((n, c) => n + (c.demoIds?.length ?? 0), 0))} label="个交互演示" />
             <HeroStat value={`${percent}%`} label="你的进度" />
           </div>
         </div>
@@ -156,7 +156,7 @@ export function HomePage() {
                           <span key={i} className="level-pip" />
                         ))}
                       </span>
-                      {chapter.demoId && (
+                      {(chapter.demoIds?.length ?? 0) > 0 && (
                         <span style={{ marginLeft: 'auto', color: 'var(--accent-strong)' }}>含演示</span>
                       )}
                     </div>

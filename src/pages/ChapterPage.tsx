@@ -63,7 +63,10 @@ export function ChapterPage() {
   const index = CHAPTERS.findIndex((c) => c.slug === slug) + 1;
   const done = isDone(slug);
   const neighbors = chapterNeighbors(slug);
-  const Demo = meta.demoId ? DEMOS[meta.demoId] : undefined;
+  // 一章可以挂多个演示，按 demoIds 的顺序依次渲染
+  const demos = (meta.demoIds ?? [])
+    .map((id) => DEMOS[id])
+    .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   return (
     <div className="chapter">
@@ -119,10 +122,12 @@ export function ChapterPage() {
                 难度 {'●'.repeat(meta.level + 1)}
                 {'○'.repeat(Math.max(0, 3 - meta.level))}
               </span>
-              {Demo && (
+              {demos.length > 0 && (
                 <>
                   <span className="dot" />
-                  <span style={{ color: 'var(--accent-strong)' }}>含互动演示</span>
+                  <span style={{ color: 'var(--accent-strong)' }}>
+                    含 {demos.length} 个互动演示
+                  </span>
                 </>
               )}
               <button
@@ -138,7 +143,9 @@ export function ChapterPage() {
 
           <Markdown source={source} />
 
-          {Demo && <Demo />}
+          {demos.map((Demo, i) => (
+            <Demo key={i} />
+          ))}
 
           <div className="end-mark" aria-hidden>
             <span />

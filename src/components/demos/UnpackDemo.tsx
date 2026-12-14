@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DemoFrame, formatBytes, Segmented } from './DemoFrame';
-import { DEMO_FILES } from '../../data/demo-package';
+import { DEMO_MERGED_FILES, SUBPACKAGE_ROOT } from '../../data/demo-package';
 import { beautify, kindFromFileName } from '../../lib/beautify';
 import { CodeBlock } from '../CodeBlock';
 
@@ -8,14 +8,14 @@ type Mode = 'beautify' | 'raw';
 
 export function UnpackDemo() {
   const [selected, setSelected] = useState(
-    DEMO_FILES.find((f) => f.name === 'app-service.js')?.name ?? DEMO_FILES[0].name,
+    DEMO_MERGED_FILES.find((f) => f.name === 'app-service.js')?.name ?? DEMO_MERGED_FILES[0].name,
   );
   const [mode, setMode] = useState<Mode>('beautify');
   const [output, setOutput] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const current = DEMO_FILES.find((f) => f.name === selected) ?? DEMO_FILES[0];
+  const current = DEMO_MERGED_FILES.find((f) => f.name === selected) ?? DEMO_MERGED_FILES[0];
   const kind = kindFromFileName(current.name);
 
   useEffect(() => {
@@ -46,9 +46,17 @@ export function UnpackDemo() {
     };
   }, [current, kind, mode]);
 
+  // 目录树按「解包产物」的还原顺序展示（入口、配置、页面、工具），
+  // 而不是按文件名字母序——后者会把 app.js 排在 app.json 之前，看不出结构。
   const treeRows = useMemo(() => {
-    return [...DEMO_FILES].sort((a, b) => a.name.localeCompare(b.name));
+    const order = (name: string) => {
+      const i = DEMO_MERGED_FILES.findIndex((f) => f.name === name);
+      return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+    };
+    return [...DEMO_MERGED_FILES].sort((a, b) => order(a.name) - order(b.name));
   }, []);
+
+  const isSubpkg = (name: string) => name.startsWith(SUBPACKAGE_ROOT + '/');
 
   const lineCount = (s: string) => s.split('\n').length;
 
@@ -76,7 +84,7 @@ export function UnpackDemo() {
         <div>
           <div className="icon-panel-head">
             <span>解包目录</span>
-            <span>{DEMO_FILES.length} 个文件</span>
+            <span>{DEMO_MERGED_FILES.length} 个文件（含分包）</span>
           </div>
           <div className="tree">
             {treeRows.map((file) => {
@@ -91,6 +99,7 @@ export function UnpackDemo() {
                     {isJs ? 'ƒ' : '·'}
                   </span>
                   <span>{file.name}</span>
+                  {isSubpkg(file.name) && <span className="tree-tag">分包</span>}
                   <span className="tree-size">{formatBytes(file.content.length)}</span>
                 </div>
               );
@@ -99,7 +108,10 @@ export function UnpackDemo() {
         </div>
         <div className="split-divider">
           <div className="icon-panel-head">
-            <span>{current.name}</span>
+            <span>
+              {current.name}
+              {isSubpkg(current.name) && <span className="tree-tag">分包</span>}
+            </span>
             <span>{busy ? '格式化中…' : mode === 'beautify' ? 'beautified' : 'raw'}</span>
           </div>
           {error && <div className="status warn" style={{ margin: 10 }}>{error}</div>}

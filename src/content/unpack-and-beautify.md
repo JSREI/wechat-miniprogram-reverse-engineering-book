@@ -37,6 +37,29 @@ require("./utils/crypto.js");
 
 **2. `project.config.json` 里可能有惊喜。** 不少小程序会留下 `appid`、`cloudfunctionRoot`、云开发环境 ID，甚至调试配置。**不要把它当垃圾文件跳过。**
 
+## 分包：一个目录树，好几个 wxapkg
+
+前面说的「一个小程序就是一个 wxapkg」并不完整。小程序有**分包**机制：主包控制在 2 MB 以内，超出部分放进分包，用户进入对应页面时才下载。
+
+这对逆向意味着：**你在缓存目录里看到的往往不是一个包，而是一组包**。`app.json` 里的 `subPackages` 就是索引：
+
+```json
+{
+  "pages": ["pages/index/index", "pages/menu/menu"],
+  "subPackages": [{ "root": "pages/coupon", "pages": ["index"] }]
+}
+```
+
+`root` 下的页面会被单独打成一个包，文件名通常与 `root` 对应（例如 `pages/coupon.wxapkg` 或按版本命名的类似文件）。解包工具会把它**解到同一棵目录树的 `pages/coupon/` 下**——所以你最后看到的目录结构和「一个包」长得一样，但每个文件可能来自不同的 wxapkg。
+
+几个实用结论：
+
+- **主包里搜不到的目标页面**，先去看 `subPackages` 配置，很可能在分包里；
+- **分包的代码同样会被合并成自己的 `app-service.js`**，美化流程不变；
+- **分包不一定已下载**：只有用户进过那个分包，缓存里才有对应文件。没找到时，先在模拟器/真机上把目标页面点开一次，让它下载下来。
+
+下面的演示里，目录树已经把分包文件合进来了，并标注了「分包」。点开 `pages/coupon/index.js`，你会发现它和主包的页面写法完全一致——这正是容易误判的地方。
+
 ## 为什么代码是「一行」
 
 `app-service.js` 往往有几 MB，且只有一两行。这是打包器（webpack / rollup / 自研打包器）做过的两件事：

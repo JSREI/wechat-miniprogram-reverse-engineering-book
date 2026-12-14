@@ -172,6 +172,125 @@
   color: var(--fg-faint);
 }
 
+/* 诊断实验台 */
+
+.diagnose {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.diagnose-cases {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.diagnose-case {
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+}
+
+.diagnose-case:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.diagnose-case.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 650;
+}
+
+.diagnose-main {
+  min-width: 0;
+}
+
+.diagnose-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+}
+
+.diagnose-story p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.diagnose-head {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.diagnose-head code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.diagnose-notes {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--fg-muted);
+}
+
+.diagnose-verdict {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.diagnose-verdict.ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.diagnose-verdict.err {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+@media (max-width: 760px) {
+  .diagnose {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diagnose-cases {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .diagnose-story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* 文件树 */
 
 .tree {
@@ -1091,4 +1210,18 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 3px;
   }
+}
+
+/* 分包标记：目录树里区分「主包」与「分包」里的文件 */
+.tree-tag {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  background: var(--info-soft);
+  color: var(--info);
+  flex-shrink: 0;
 }
