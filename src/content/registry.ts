@@ -12,6 +12,7 @@ import findSignature from './find-signature.md?raw';
 import replay from './replay.md?raw';
 import harderCases from './harder-cases.md?raw';
 import ethicsAndLaw from './ethics-and-law.md?raw';
+import troubleshooting from './troubleshooting.md?raw';
 
 export const CHAPTER_SOURCES: Record<string, string> = {
   intro,
@@ -23,6 +24,7 @@ export const CHAPTER_SOURCES: Record<string, string> = {
   replay,
   'harder-cases': harderCases,
   'ethics-and-law': ethicsAndLaw,
+  troubleshooting,
 };
 
 export function chapterSource(slug: string): string | undefined {

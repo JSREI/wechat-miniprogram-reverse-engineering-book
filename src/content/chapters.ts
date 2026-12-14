@@ -122,6 +122,16 @@ export const CHAPTERS: ChapterMeta[] = [
     summary:
       '授权范围、个人信息保护、避让真实用户数据、报告安全问题，以及本书示例数据的来源说明。',
   },
+  {
+    slug: 'troubleshooting',
+    part: '第五部分 · 附录',
+    title: '排错速查：常见问题与实战清单',
+    subtitle: '出错时，先查这一页',
+    minutes: 10,
+    level: 0,
+    summary:
+      '把实战里最常见的失败集中成表：找不到包、解密不对、搜不到字段、签名对不上、抓包没流量，以及如何整理一个能被回答的提问。',
+  },
 ];
 
 export function findChapter(slug: string): ChapterMeta | undefined {

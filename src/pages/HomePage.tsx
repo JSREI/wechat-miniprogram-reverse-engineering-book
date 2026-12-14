@@ -55,7 +55,7 @@ export function HomePage() {
           </h1>
           <p className="hero-lede">
             从认识 <code className="hero-code">wxapkg</code> 的第一个字节，到复现一个真实请求的签名。
-            九章内容，每一步都有可以在浏览器里直接操作的演示，不需要提前装任何工具。
+            从解析到复现的完整主线，每一步都有可以在浏览器里直接操作的演示，不需要提前装任何工具。
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" to="/ch/intro">

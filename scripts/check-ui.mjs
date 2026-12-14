@@ -72,7 +72,7 @@ const home = await evaluate(`(() => ({
   h1: document.querySelector('h1')?.textContent.trim().slice(0,'30'),
   errors: window.__errors ?? null,
 }))()`);
-check('首页九章卡片', home.cards === 9, `cards=${home.cards}`);
+check('首页章节卡片齐全', home.cards === 10, `cards=${home.cards}`);
 check('首页术语速查渲染完整', home.glossary >= 15, `glossary=${home.glossary}`);
 await shot('home');
 
@@ -291,6 +291,16 @@ const tree = await evaluate(`(() => ({
   first: [...document.querySelectorAll('.tree-row')].slice(0,3).map(r => r.textContent.trim().slice(0,20)),
 }))()`);
 check('目录树含分包文件并打标记', tree.tags >= 1 && tree.rows >= 19, `rows=${tree.rows} tags=${tree.tags} first=${JSON.stringify(tree.first)}`);
+
+await goto(`${base}/#/ch/troubleshooting`, 1400);
+const appx = await evaluate(`(() => {
+  const tables = document.querySelectorAll('.prose table').length;
+  const headings = document.querySelectorAll('.prose h2').length;
+  const prevNext = document.querySelector('.chapter-nav')?.textContent ?? '';
+  return { tables, headings, prevNext: prevNext.replace(/\s+/g,' ').slice(0,60) };
+})()`);
+check('附录章节渲染（表格与大纲）', appx.tables >= 3 && appx.headings >= 5, JSON.stringify(appx));
+check('附录接在正文末尾', appx.prevNext.includes('边界'), appx.prevNext);
 
 // ---- 8. 控制台错误收集：只看最后一次导航之后的事件，避免历史噪声干扰
 const recent = events;
